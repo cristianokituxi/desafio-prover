@@ -1,9 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Tabs, useRouter } from "expo-router";
+import { Tabs, usePathname, useRouter } from "expo-router";
 import { Pressable } from "react-native";
 
 export default function TabsLayout() {
   const router = useRouter();
+  const pathname = usePathname();
+
+  const currentStoreId = pathname.match(/\/stores\/([^/]+)\//)?.[1] ?? null;
 
   return (
     <Tabs
@@ -80,7 +83,14 @@ export default function TabsLayout() {
           headerTitle: "",
           headerLeft: () => (
             <Pressable
-              onPress={() => router.back()}
+              onPress={() => {
+                if (currentStoreId) {
+                  router.replace(`/(tabs)/stores/${currentStoreId}/products`);
+                  return;
+                }
+
+                router.replace("/(tabs)/stores/list");
+              }}
               hitSlop={12}
             >
               <Ionicons name="arrow-back" size={26} color="#0f172a" />
