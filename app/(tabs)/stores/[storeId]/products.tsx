@@ -19,6 +19,7 @@ import { Tabs, useLocalSearchParams, useRouter } from "expo-router";
 import { ProductCard } from "@/src/components/ProductCard";
 import { MetricCard } from "@/src/components/ui/MetricCard";
 import { SearchBar } from "@/src/components/ui/SearchBar";
+import { parseProductForm } from "@/src/helpers/productForm";
 import { useFilterStore } from "@/src/state/useFilterStore";
 import { useInventoryStore } from "@/src/state/useInventoryStore";
 import { Product } from "@/src/types/entities";
@@ -100,21 +101,15 @@ export default function StoreProductsPage() {
       return;
     }
 
-    const parsedName = name.trim();
-    const parsedCategory = category.trim();
-    const parsedPrice = Number(price.replace(",", "."));
+    const parsed = parseProductForm({ name, category, priceText: price });
 
-    if (!parsedName || !parsedCategory || !Number.isFinite(parsedPrice) || parsedPrice <= 0) {
-      Alert.alert("Validacao", "Preencha nome, categoria e preco valido.");
+    if (!parsed.ok) {
+      Alert.alert("Validacao", parsed.error);
       return;
     }
 
     try {
-      await updateProduct(storeId, editingProduct.id, {
-        name: parsedName,
-        category: parsedCategory,
-        price: parsedPrice,
-      });
+      await updateProduct(storeId, editingProduct.id, parsed.value);
       resetEdit();
     } catch {
       // Error is already exposed in global state.

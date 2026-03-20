@@ -3,6 +3,11 @@ import { Alert, Image, ScrollView } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
 import {
+  getProductPreviewPrice,
+  isProductFormValid,
+  parseProductForm,
+} from "@/src/helpers/productForm";
+import {
   Box,
   Button,
   ButtonText,
@@ -42,32 +47,21 @@ export default function CreateProductPage() {
   }, [category]);
 
   const previewPrice = useMemo(() => {
-    const parsedPrice = Number(price.replace(",", "."));
-    return Number.isFinite(parsedPrice) && parsedPrice > 0 ? parsedPrice.toFixed(2) : "0.00";
+    return getProductPreviewPrice(price);
   }, [price]);
 
-  const isFormValid =
-    name.trim().length > 0 &&
-    category.trim().length > 0 &&
-    Number.isFinite(Number(price.replace(",", "."))) &&
-    Number(price.replace(",", ".")) > 0;
+  const isFormValid = isProductFormValid({ name, category, priceText: price });
 
   const handleCreate = async () => {
-    const parsedName = name.trim();
-    const parsedCategory = category.trim();
-    const parsedPrice = Number(price.replace(",", "."));
+    const parsed = parseProductForm({ name, category, priceText: price });
 
-    if (!parsedName || !parsedCategory || !Number.isFinite(parsedPrice) || parsedPrice <= 0) {
-      Alert.alert("Validacao", "Preencha nome, categoria e preco valido.");
+    if (!parsed.ok) {
+      Alert.alert("Validacao", parsed.error);
       return;
     }
 
     try {
-      await createProduct(storeId, {
-        name: parsedName,
-        category: parsedCategory,
-        price: parsedPrice,
-      });
+      await createProduct(storeId, parsed.value);
 
       setName("");
       setCategory("");
