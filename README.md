@@ -10,7 +10,7 @@ Aplicativo mobile multiplataforma para cadastro e gestao de lojas e produtos, de
 - Navegacao: `expo-router`
 - UI: `@gluestack-ui/themed`
 - Estado global: `zustand`
-- Mock de back-end: `msw` (`msw/native`)
+- Mock de back-end: interceptor local de `fetch` para `https://mock.api.local`
 - Linguagem: `TypeScript`
 
 ## Funcionalidades
@@ -40,7 +40,7 @@ Organizacao por dominio/camada:
 - `src/state/`: store global com Zustand
 - `src/repositories/`: camada de acesso a dados (padrao Repository)
 - `src/services/`: cliente HTTP da aplicacao
-- `src/mocks/`: servidor MSW e handlers dos endpoints
+- `src/mocks/`: servidor mock e banco em memoria
 - `src/types/`: entidades e contratos TypeScript
 
 ## Endpoints Simulados
@@ -82,6 +82,6 @@ npm run web
 
 ## Observacoes
 
-- O backend e totalmente simulado com MSW.
+- O backend e totalmente simulado por um interceptor de `fetch`.
 - O estado da aplicacao e centralizado no Zustand.
 - O projeto foi estruturado para facilitar evolucao e testes.
