@@ -1,3 +1,5 @@
+import "@/src/mocks/polyfills";
+
 import { setupServer } from "msw/native";
 
 import { handlers } from "@/src/mocks/handlers";
